@@ -103,9 +103,10 @@ export const chapters = [
   {
     id: 'return', island: 'makkah', sky: 'fajr', glyph: '۵', short: 'مكة من جديد', years: '٢٠٢٠ – الآن',
     kicker: 'المحطة الخامسة', title: 'مكة، من جديد', en: 'BACK TO MAKKAH', tagline: 'اكتمال اليوتيرن',
-    cam: [36, 16, -34], look: [8, 5, -6],
+    cam: [34, 15, -36], look: [7, 4, -9],
     story: [
       'انضممتُ إلى وزارة العدل، وعدتُ للعيش في مكة. هنا اكتمل اليوتيرن الطويل الذي بدأ عام ٢٠١٣: من مكة إلى آخر الدنيا، ثم إليها.',
+      'وعدتُ معها إلى الحياة الاجتماعية وسط أهلي: المجالس، والقهوة، ولمّة العائلة.',
       'أقود اليوم فريقًا في إدارة متابعة الأداء والعمليات، وأقدّم الاستشارات القانونية وأُعدّ المستندات القضائية. ودرّبتُ في مركز التدريب العدلي في التحكيم والصياغة القانونية، وأعددتُ خريجي القانون لرخصة الممارسة.',
     ],
     facts: [
@@ -136,6 +137,8 @@ export const models = [
   { file: 'clocktower', island: 'makkah', at: [-2, 0, -8], height: 30, rot: 0.3 },
   { file: 'manuscript', island: 'makkah', at: [-12, 0, 9], height: 3.2, rot: 0.9 },
   { file: 'scales', island: 'makkah', at: [12, 0, -6], height: 6, rot: -0.9 },
+  { file: 'majlis', island: 'makkah', at: [5, 0, -13], height: 1.6, rot: 2.4 },
+  { file: 'coffee', island: 'makkah', at: [5.6, 0, -12.6], height: 1, rot: 0.3 },
   { file: 'gavel', island: 'makkah', at: [15, 0, 1], height: 2.2, rot: -1.6 },
   { file: 'plaza', island: 'kc', at: [-9, 0, -8], height: 12, rot: 0.75 },
   { file: 'umkc', island: 'kc', at: [11, 0, -12], height: 9, rot: -0.55 },

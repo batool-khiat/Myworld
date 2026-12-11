@@ -192,17 +192,34 @@ const hejazWall = () => canvasTex(128, 128, (x) => {
   for (const [wx, wy] of [[22, 30], [78, 30], [22, 82], [78, 82]]) { x.fillRect(wx, wy, 28, 30); }
   x.fillStyle = '#a07a50'; x.fillRect(0, 0, 128, 6);
 });
+function rockyHill(r, x, z, radius, height) {
+  const parts = [], n = 3 + Math.floor(r() * 3);
+  for (let i = 0; i < n; i++) {
+    const k = radius * (0.55 + r() * 0.5), geo = new THREE.IcosahedronGeometry(k, 1);
+    const p = geo.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const f = 0.8 + r() * 0.4;
+      p.setXYZ(j, p.getX(j) * f, Math.max(p.getY(j) * f, -k * 0.15), p.getZ(j) * f);
+    }
+    geo.scale(1, (height / radius) * (0.6 + r() * 0.5), 1);
+    geo.translate((r() - 0.5) * radius * 1.2, 0, (r() - 0.5) * radius * 1.2);
+    parts.push(geo);
+  }
+  const geo = mergeGeometries(parts); geo.computeVertexNormals();
+  const colors = ['#5e4a3e', '#6b5546', '#55453b', '#77604c'];
+  return mesh(geo, mat(colors[Math.floor(r() * colors.length)]), x, 0, z);
+}
+
 function makkah(g) {
   const r = rng(11), wall = hejazWall();
-  // جبال مكة خلف الساعة
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (1.05 + r() * 0.4), d = 18 + r() * 5, h = 7 + r() * 9;
-    const m = mesh(new THREE.ConeGeometry(4 + r() * 4, h, 6, 2).translate(0, h / 2, 0), mat(i % 2 ? '#6e4a33' : '#7d563a'), Math.cos(a) * d, 0, Math.sin(a) * d);
-    m.rotation.y = r() * 3; g.add(m);
+  // جبال مكة: صخور جرانيت متكتّلة، لا قمم مدببة
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (1.02 + r() * 0.46), d = 17 + r() * 5;
+    g.add(rockyHill(r, Math.cos(a) * d, Math.sin(a) * d, 4 + r() * 3, 5 + r() * 6));
   }
   // بيوت حجازية
   const houseMat = new THREE.MeshStandardMaterial({ map: wall, flatShading: true, roughness: 0.95 });
-  for (const [x, z, w, h, d] of [[-14, -2, 4, 6, 4], [-10, -15, 5, 8, 4], [6, -14, 4, 7, 5], [10, -10, 3.5, 5, 3.5], [-17, 5, 3.5, 4.5, 3.5], [-5, -17, 4, 9, 4]]) {
+  for (const [x, z, w, h, d] of [[-14, -2, 4, 6, 4], [-10, -15, 5, 8, 4], [-17, 5, 3.5, 4.5, 3.5], [-5, -17, 4, 9, 4]]) {
     const b = mesh(tiledBox(w, h, d), houseMat, x, h / 2, z); g.add(b);
     g.add(mesh(new THREE.BoxGeometry(w + 0.3, 0.4, d + 0.3), mat('#d8c3a0'), x, h + 0.2, z));
   }
@@ -226,6 +243,19 @@ function makkah(g) {
   rugMesh.rotation.y = 0.9; g.add(rugMesh);
   // فوانيس
   for (const [x, z] of [[-8, 12], [-16, 13], [-6, 4]]) { const l = lamp('#ffc46b', 2.6); l.position.set(x, 0, z); g.add(l); }
+  // جلسة الأهل لمحطة العودة: أعمدة تحمل حبال إضاءة فوق المجلس
+  const mc = new THREE.Vector3(5, 0, -13);
+  const posts = [[-4.5, -4], [4.5, -4], [4.5, 4], [-4.5, 4]].map(([x, z]) => new THREE.Vector3(mc.x + x, 3.4, mc.z + z));
+  for (const p of posts) g.add(mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.4).translate(0, 1.7, 0), mat('#5a3d28'), p.x, 0, p.z));
+  const bulbs = [], bg = new THREE.IcosahedronGeometry(0.11, 0);
+  for (let i = 0; i < 4; i++) for (const [a, b] of [[posts[i], posts[(i + 1) % 4]], [posts[i], mc.clone().setY(4.2)]]) {
+    for (let t = 0.05; t < 1; t += 0.08) {
+      const p = a.clone().lerp(b, t); p.y -= Math.sin(Math.PI * t) * 0.6;
+      bulbs.push(bg.clone().translate(p.x, p.y, p.z));
+    }
+  }
+  g.add(new THREE.Mesh(mergeGeometries(bulbs), glow('#ffd98a', 4)));
+  for (const [x, z] of [[-5.5, 0], [5.5, 0], [0, 5.5]]) { const l = lamp('#ffb35c', 1.4); l.position.set(mc.x + x, 0, mc.z + z); g.add(l); }
   // منصة العدل لمحطة العودة: دكّة وأعمدة
   const dais = mesh(new THREE.CylinderGeometry(6.5, 7, 0.8, 8), mat('#efe6d6', { roughness: 0.6 }), 13, 0.4, -3); g.add(dais);
   for (let i = 0; i < 6; i++) {
@@ -234,7 +264,7 @@ function makkah(g) {
   }
   const ring = mesh(new THREE.TorusGeometry(5.6, 0.35, 6, 24), mat('#d4a64a', { metalness: 0.7, roughness: 0.3 }), 13, 7.9, -3);
   ring.rotation.x = Math.PI / 2; g.add(ring);
-  g.userData.lights = [[13, 6, -3, '#ffd28a', 25], [-9, 4, 13, '#ffb35c', 10]];
+  g.userData.lights = [[13, 6, -3, '#ffd28a', 25], [-9, 4, 13, '#ffb35c', 10], [5, 3.5, -13, '#ffcf8a', 30]];
 }
 
 // ---------- كانساس سيتي ----------
