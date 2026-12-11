@@ -13,7 +13,7 @@ export const skies = {
     top: '#2a3f6b', mid: '#c98a5a', bottom: '#f2c27e', fog: '#d9a877', fogDensity: 0.0042,
     sun: ['#ffd29a', 3.0, 16, 210], hemi: ['#ffe2c0', '#6b4a35', 1.1], stars: 0.0, exposure: 1.0,
   },
-  kc: { // مساء أزرق، أضواء المدينة والجاز
+  kc: { // مساء أزرق، وأضواء البلازا
     top: '#060b1f', mid: '#1c2f63', bottom: '#d77a5e', fog: '#26345e', fogDensity: 0.0048,
     sun: ['#9fb4ff', 1.5, 22, 140], hemi: ['#8ea0e0', '#2a2238', 1.0], stars: 0.75, exposure: 1.1,
   },
@@ -61,10 +61,10 @@ export const chapters = [
   {
     id: 'kc', island: 'kc', sky: 'kc', glyph: '۲', short: 'كانساس سيتي', years: '٢٠١٣ – ٢٠١٦',
     kicker: 'المحطة الثانية', title: 'كانساس سيتي', en: 'KANSAS CITY · MISSOURI', tagline: 'الغربة التي اكتمل بها البدر',
-    cam: [36, 24, 42], look: [0, 8, 0],
+    cam: [29, 18, 33], look: [-1, 4, -4],
     story: [
-      'عبرتُ نصف الكرة الأرضية لدراسة الماجستير في القانون في جامعة ميزوري – كانساس سيتي، مدينة النوافير والجاز.',
-      'هناك تعرّفتُ على القانون بلغة أخرى ونظام آخر، وتعلّمتُ التحكيم التجاري الدولي.',
+      'عبرتُ نصف الكرة الأرضية لدراسة الماجستير في القانون في جامعة ميزوري – كانساس سيتي (UMKC). هناك تعرّفتُ على القانون بلغة أخرى ونظام آخر، وتعلّمتُ التحكيم التجاري الدولي.',
+      'وأقرب أماكن المدينة إلى قلبي: البلازا بقرميدها ونوافيرها، وحرم جامعة UMKC.',
     ],
     facts: [
       ['LL.M.', 'University of Missouri–Kansas City', 'مايو ٢٠١٦'],
@@ -131,16 +131,15 @@ export const chapters = [
   },
 ];
 
-export const opening = ['اعتزلْ ذِكرَ الأغاني والغزلْ', 'وقُلِ الفصلَ وجانبْ مَن هزلْ'];
-
 // النماذج: الملف، والجزيرة، والموضع، والارتفاع المطلوب بالمتر، والدوران حول المحور الرأسي.
 export const models = [
   { file: 'clocktower', island: 'makkah', at: [-2, 0, -8], height: 30, rot: 0.3 },
   { file: 'manuscript', island: 'makkah', at: [-12, 0, 9], height: 3.2, rot: 0.9 },
   { file: 'scales', island: 'makkah', at: [12, 0, -6], height: 6, rot: -0.9 },
   { file: 'gavel', island: 'makkah', at: [15, 0, 1], height: 2.2, rot: -1.6 },
-  { file: 'memorial', island: 'kc', at: [-6, 0, -6], height: 26, rot: 0 },
-  { file: 'fountain', island: 'kc', at: [8, 0, 8], height: 7, rot: 0.4 },
+  { file: 'plaza', island: 'kc', at: [-9, 0, -8], height: 12, rot: 0.75 },
+  { file: 'umkc', island: 'kc', at: [11, 0, -12], height: 9, rot: -0.55 },
+  { file: 'fountain', island: 'kc', at: [3, 0, 9], height: 7, rot: 0.4 },
   { file: 'dhow', island: 'dammam', at: [3, 0, 16], height: 9, rot: -0.8, onWater: true },
   { file: 'cradle', island: 'dammam', at: [-4.5, 0, 4.5], y: 1.4, height: 2.2, rot: 0.6 },
   { file: 'roshan', island: 'jeddah', at: [-6, 0, -7], height: 16, rot: 0.5 },

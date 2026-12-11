@@ -240,28 +240,61 @@ function makkah(g) {
 // ---------- كانساس سيتي ----------
 function kc(g, fx) {
   const r = rng(23);
-  const win = canvasTex(64, 64, (x) => {
-    x.fillStyle = '#7a3a2c'; x.fillRect(0, 0, 64, 64);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      x.fillStyle = (i * 7 + j * 3) % 5 === 0 ? '#2a1a1a' : '#ffd88a'; x.fillRect(5 + i * 15, 5 + j * 15, 8, 9);
+  // البلازا: جدران كريمية بنوافذ مقوّسة، وقرميد أحمر، وأضواء على حواف الأسطح
+  const stucco = canvasTex(128, 128, (x) => {
+    x.fillStyle = '#efe2c8'; x.fillRect(0, 0, 128, 128);
+    for (const cx of [32, 96]) for (const cy of [40, 96]) {
+      x.fillStyle = '#ffd58a'; x.beginPath(); x.moveTo(cx - 13, cy + 16); x.lineTo(cx - 13, cy - 6); x.arc(cx, cy - 6, 13, Math.PI, 0); x.lineTo(cx + 13, cy + 16); x.fill();
+      x.fillStyle = '#2f6f8f'; x.fillRect(cx - 15, cy + 16, 30, 4); // بلاط ملوّن تحت النافذة
     }
   });
-  const emissive = canvasTex(64, 64, (x) => {
-    x.fillStyle = '#000'; x.fillRect(0, 0, 64, 64);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i * 7 + j * 3) % 5) { x.fillStyle = '#ffcc77'; x.fillRect(5 + i * 15, 5 + j * 15, 8, 9); }
+  const glowWin = canvasTex(128, 128, (x) => {
+    x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128);
+    for (const cx of [32, 96]) for (const cy of [40, 96]) {
+      x.fillStyle = '#ffc66b'; x.beginPath(); x.moveTo(cx - 13, cy + 16); x.lineTo(cx - 13, cy - 6); x.arc(cx, cy - 6, 13, Math.PI, 0); x.lineTo(cx + 13, cy + 16); x.fill();
+    }
   });
-  const bm = new THREE.MeshStandardMaterial({ map: win, emissiveMap: emissive, emissive: new THREE.Color('#ffb85c'), emissiveIntensity: 2.2, flatShading: true, roughness: 0.9 });
-  for (const [x, z, w, h, d] of [[-15, -8, 5, 14, 5], [-10, -16, 5, 18, 4], [3, -17, 6, 12, 5], [10, -12, 4, 20, 4], [-18, 3, 4, 9, 5], [15, -4, 4, 10, 4]]) {
-    g.add(mesh(tiledBox(w, h, d, 3), bm, x, h / 2, z));
-    g.add(mesh(new THREE.BoxGeometry(w + 0.2, 0.5, d + 0.2), mat('#4a2a22'), x, h + 0.25, z));
+  const sm = new THREE.MeshStandardMaterial({ map: stucco, emissiveMap: glowWin, emissive: new THREE.Color('#ffb860'), emissiveIntensity: 1.4, flatShading: true, roughness: 0.95 });
+  const tile = mat('#b4532f');
+  const bulb = glow('#ffd98a', 4), bulbGeo = new THREE.IcosahedronGeometry(0.09, 0);
+  const shops = [[-18, -3, 5, 5, 6], [-16, -15, 6, 6, 5], [-4, -18, 6, 5, 5], [-20, 7, 4, 4, 5], [-9, 4, 4, 4, 4]];
+  for (const [x, z, w, h, d] of shops) {
+    g.add(mesh(tiledBox(w, h, d, 4), sm, x, h / 2, z));
+    const roof = new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.3, 2, 4); roof.rotateY(Math.PI / 4); roof.scale(w / Math.max(w, d), 1, d / Math.max(w, d));
+    g.add(mesh(roof, tile, x, h + 1, z));
+    // أضواء البلازا على حواف السطح
+    const pts = [];
+    for (const [ax, az, bx, bz] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) {
+      for (let t = 0; t < 1; t += 0.12) pts.push(bulbGeo.clone().translate(x + (ax + (bx - ax) * t) * w / 2, h + 0.05, z + (az + (bz - az) * t) * d / 2));
+    }
+    g.add(new THREE.Mesh(mergeGeometries(pts), bulb));
   }
-  // مرج أخضر ودروب
-  const path = mesh(new THREE.CylinderGeometry(9, 9, 0.06, 32), mat('#c9b79a'), 8, 0.03, 8); g.add(path);
-  placeAround(g, r, 12, 8, 22, (rr) => tree(rr, ['#d96a2b', '#e8a13a', '#b8432a', '#c98a2a']), [[-6, -6, 6], [8, 8, 10], [-12, -10, 9]]);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = lamp('#ffd27a', 3.6); l.position.set(8 + Math.cos(a) * 10, 0, 8 + Math.sin(a) * 10); g.add(l); }
-  // ماء النافورة
-  fx.push(particleFountain(g, new THREE.Vector3(8, 6.2, 8), { count: 260, up: 5.5, spread: 1.6, gravity: 9, color: '#bfe6ff', size: 0.22 }));
-  g.userData.lights = [[8, 5, 8, '#ffd9a0'], [-12, 8, -12, '#ffb85c']];
+  // أرضية البلازا: بلاط
+  g.add(mesh(new THREE.CylinderGeometry(11, 11, 0.06, 32), mat('#c98f6a'), -10, 0.03, -6));
+
+  // حرم UMKC: مرج وممرات من الطوب ورايات بالأزرق والذهبي
+  g.add(mesh(new THREE.CylinderGeometry(9.5, 9.5, 0.07, 32), mat('#6fa356'), 10, 0.035, -8));
+  for (const [a, l] of [[0.2, 9], [1.9, 9], [-1.3, 9]]) {
+    const p = mesh(new THREE.BoxGeometry(1.4, 0.09, l), mat('#a8553c'), 10 + Math.sin(a) * l / 2, 0.05, -8 + Math.cos(a) * l / 2);
+    p.rotation.y = a; g.add(p);
+  }
+  const banner = canvasTex(64, 128, (x) => {
+    x.fillStyle = '#0a4a8f'; x.fillRect(0, 0, 64, 128);
+    x.fillStyle = '#f2c230'; x.fillRect(0, 0, 64, 10); x.fillRect(0, 118, 64, 10);
+    x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.fillText('UMKC', 32, 70);
+  });
+  for (const [x, z] of [[2, -3], [5, 1], [17, -2], [15, 2]]) {
+    g.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 5).translate(0, 2.5, 0), mat('#2a2a30'), x, 0, z));
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(1, 2), new THREE.MeshStandardMaterial({ map: banner, side: THREE.DoubleSide, roughness: 0.8 }));
+    b.position.set(x + 0.55, 3.6, z); b.rotation.y = 0.8; g.add(b);
+  }
+  placeAround(g, r, 14, 6, 22, (rr) => tree(rr, ['#d96a2b', '#e8a13a', '#b8432a', '#c98a2a']),
+    [[-10, -6, 12], [10, -10, 9], [3, 9, 6], ...shops.map(([x, z, w]) => [x, z, w])]);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = lamp('#ffd27a', 3.6); l.position.set(3 + Math.cos(a) * 6.5, 0, 9 + Math.sin(a) * 6.5); g.add(l); }
+  // نافورة البلازا
+  g.add(mesh(new THREE.CylinderGeometry(6, 6, 0.06, 32), mat('#c9b79a'), 3, 0.04, 9));
+  fx.push(particleFountain(g, new THREE.Vector3(3, 6.2, 9), { count: 260, up: 5.5, spread: 1.6, gravity: 9, color: '#bfe6ff', size: 0.22 }));
+  g.userData.lights = [[3, 5, 9, '#ffd9a0'], [-10, 7, -8, '#ffb85c'], [10, 6, -10, '#ffe0b0', 20]];
 }
 
 // ---------- الدمام ----------

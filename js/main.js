@@ -160,7 +160,7 @@ panel.addEventListener('click', (e) => {
 
 // أسماء الجزر فوق كل جزيرة
 const labelsEl = document.getElementById('labels');
-const labelHeight = { makkah: 38, kc: 34, dammam: 18, jeddah: 22 };
+const labelHeight = { makkah: 38, kc: 26, dammam: 18, jeddah: 22 };
 const labels = Object.entries(islands).map(([key, c]) => {
   const el = document.createElement('div');
   el.className = 'label'; el.innerHTML = `<b>${c.label}</b><small>${c.labelEn.toUpperCase()}</small>`;
